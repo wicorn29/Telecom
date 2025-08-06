@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+
+ <!-- DUMMY applet -->
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wicorn29 Telecom</title>
+  <style>
+    :root {
+      --bg-color: #f2f2f7;
+      --text-color: #1c1c1e;
+      --header-bg: #ffffff;
+      --header-text: #000000;
+      --error-text: #d32f2f;
+      --error-bg: #fbe9e7;
+      --muted-text: #6b7280;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-color: #000000;
+        --text-color: #f2f2f7;
+        --header-bg: #1c1c1e;
+        --header-text: #ffffff;
+        --error-text: #ff453a;
+        --error-bg: #3a1a1a;
+        --muted-text: #999999;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "San Francisco", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .app-header {
+      height: 56px;
+      background-color: var(--header-bg);
+      color: var(--header-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 600;
+      border-bottom: 0.5px solid rgba(60,60,67,0.29);
+      user-select: none;
+    }
+
+    .content {
+      flex: 1;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .sim-icon {
+      width: 64px;
+      height: 64px;
+      background-color: var(--error-bg);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(211,47,47,0.3);
+      margin-bottom: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .sim-icon svg {
+      width: 36px;
+      height: 36px;
+      stroke: var(--error-text);
+      stroke-width: 1.5;
+      fill: none;
+      stroke-linejoin: round;
+    }
+
+    .headline {
+      font-weight: 600;
+      font-size: 18px;
+      color: var(--error-text);
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .subtext {
+      font-size: 13px;
+      color: var(--muted-text);
+      max-width: 280px;
+      line-height: 1.3;
+    }
+
+    .footer {
+      font-size: 0.75rem;
+      color: var(--text-color);
+      opacity: 0.5;
+      text-align: center;
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-header">
+    Wicorn29 Telecom
+  </div>
+
+  <div class="content" role="main" aria-live="polite" aria-label="SIM error message">
+    <div class="sim-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" >
+       
+        <path d="M8 2h8l4 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/>
+        <!-- Chip lines -->
+        <rect x="9" y="8" width="6" height="8" rx="1" ry="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="12" y1="8" x2="12" y2="16" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="9" y1="12" x2="15" y2="12" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="headline">Invalid SIM or no service</div>
+    <div class="subtext">
+      To enter developer mode, click all four corners of your screen.
+      Please only use this if you know what you are doing.
+    </div>
+  </div>
+
+  <div class="footer">© 2025 Wicorn29 Telecom</div>
+
+  <script>
+    (() => {
+      // Coordinates: four corners of viewport
+      // Allow clicks within 10% of width/height near corners to count
+      const tolerance = 0.1;
+
+      const corners = {
+        topLeft: false,
+        topRight: false,
+        bottomLeft: false,
+        bottomRight: false
+      };
+
+      let resetTimer = null;
+      const resetTimeout = 5000; // 5 seconds to complete sequence
+
+      function resetCorners() {
+        for (const corner in corners) {
+          corners[corner] = false;
+        }
+        clearTimeout(resetTimer);
+        resetTimer = null;
+      }
+
+      function checkAllCornersClicked() {
+        return Object.values(corners).every(Boolean);
+      }
+
+      function onScreenClick(event) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const x = event.clientX;
+        const y = event.clientY;
+
+        if (x <= w * tolerance && y <= h * tolerance) {
+          corners.topLeft = true;
+        } else if (x >= w * (1 - tolerance) && y <= h * tolerance) {
+          corners.topRight = true;
+        } else if (x <= w * tolerance && y >= h * (1 - tolerance)) {
+          corners.bottomLeft = true;
+        } else if (x >= w * (1 - tolerance) && y >= h * (1 - tolerance)) {
+          corners.bottomRight = true;
+        }
+
+        if (!resetTimer) {
+          resetTimer = setTimeout(() => {
+            resetCorners();
+          }, resetTimeout);
+        }
+
+        if (checkAllCornersClicked()) {
+          resetCorners();
+          alert("Developer Mode Activated");
+          // You can replace alert with actual developer mode logic
+        }
+      }
+
+      document.body.addEventListener('click', onScreenClick);
+    })();
+  </script>
+
+</body>
+</html>
